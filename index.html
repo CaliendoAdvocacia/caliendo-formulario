@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Levantamento de Fornecedores — Reforma Tributária</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16202e;--ink-soft:#3a4658;--card:#fffdf8;--line:#ddd4c2;
+    --bronze:#a9762f;--bronze-d:#8a5e22;--neutral:#6b6453;
+    --shadow:0 2px 4px rgba(22,32,46,.05),0 8px 28px rgba(22,32,46,.08);
+    --bg-ex:#f0ede5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hanken Grotesk',system-ui,sans-serif;background:linear-gradient(155deg,#f9f5ec 0%,#f2ede1 100%);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 80px;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+
+  header{padding:42px 0 26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+  .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze-d);font-weight:700;margin-bottom:10px}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(24px,4vw,38px);line-height:1.06;letter-spacing:-.015em;margin-bottom:9px}
+  h1 em{font-style:italic;color:var(--bronze)}
+  .sub{font-size:14px;color:var(--ink-soft);max-width:66ch;line-height:1.65}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .card-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .card-title .num{font-style:italic;color:var(--bronze);font-size:15px}
+
+  .fields-row{display:flex;flex-wrap:wrap;gap:14px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase}
+  input[type=text],input[type=number],select{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(169,118,47,.13)}
+  .money-in{position:relative}
+  .money-in span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--neutral);font-size:13px}
+  .money-in input{padding-left:27px}
+
+  .example-banner{background:var(--bg-ex);border:1px solid #d4ccbe;border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px}
+  .example-banner .icon{font-size:18px;margin-top:1px;flex-shrink:0}
+  .example-banner p{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+  .example-banner p b{color:var(--ink)}
+
+  .tbl-wrap{border:1px solid var(--line);border-radius:11px;overflow-x:auto;background:var(--card);box-shadow:var(--shadow);margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;padding:10px;background:#faf7f0;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th.num{text-align:right}
+  tbody tr.example-row td{background:#f7f4ed}
+  tbody tr.example-row input,tbody tr.example-row select{background:#f7f4ed;color:#8a7f6e;font-style:italic;border-color:transparent}
+  tbody td{padding:7px 10px;border-bottom:1px solid #ece5d6;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.data-row:hover{background:#fcfaf4}
+  td.num{text-align:right}
+  .td-input{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 7px;outline:none;transition:.15s}
+  .td-input:hover,.td-input:focus{background:#fff;border-color:var(--line)}
+  .td-input:focus{border-color:var(--bronze);box-shadow:0 0 0 2px rgba(169,118,47,.12)}
+  .td-select{width:100%;font-family:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;outline:none;transition:.15s;cursor:pointer}
+  .td-select:hover,.td-select:focus{background:#fff;border-color:var(--line)}
+  .td-num{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 7px;outline:none;text-align:right;transition:.15s}
+  .td-num:hover,.td-num:focus{background:#fff;border-color:var(--line)}
+  .del{border:none;background:none;color:#ccc;cursor:pointer;font-size:16px;line-height:1;padding:3px 6px;border-radius:6px;transition:.15s}
+  .del:hover{background:#fde8e5;color:#9c3b2e}
+
+  .btn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+  .btn-add{font-family:inherit;font-weight:600;font-size:13px;color:var(--bronze-d);background:none;border:1px dashed var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.15s}
+  .btn-add:hover{border-color:var(--bronze);background:#fff}
+  .btn-clear{font-family:inherit;font-weight:600;font-size:13px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.15s}
+  .btn-clear:hover{border-color:#c0392b;color:#c0392b}
+
+  .export-block{border-top:1px solid var(--line);padding-top:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .export-block .exp-desc{font-size:13px;color:var(--neutral);max-width:52ch}
+  .export-block .exp-desc strong{color:var(--ink)}
+  .btn-pdf{font-family:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--ink);border:none;border-radius:10px;padding:13px 22px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(22,32,46,.24)}
+  .btn-pdf:hover{background:var(--bronze-d);transform:translateY(-1px)}
+  .btn-pdf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  footer{margin-top:28px;font-size:11px;color:var(--neutral);text-align:center}
+  @media(max-width:720px){table{min-width:820px}.fields-row{gap:10px}.export-block{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Reforma Tributária · EC 132/2023 · LC 214/2025 · Caliendo Advocacia</div>
+    <h1>Levantamento de <em>fornecedores</em> e custos</h1>
+    <p class="sub">Preencha os dados da instituição e liste todos os fornecedores com os respectivos valores e regimes tributários. Ao final, exporte o relatório em PDF para encaminhar ao escritório.</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title"><span class="num">1</span> Dados da instituição</div>
+    <div class="fields-row">
+      <div class="field"><label>Nome da instituição</label><input type="text" id="empresa" style="width:280px" placeholder="Ex.: Colégio São José"></div>
+      <div class="field"><label>CNPJ</label><input type="text" id="cnpj" style="width:170px" placeholder="00.000.000/0000-00"></div>
+      <div class="field"><label>Responsável pelo preenchimento</label><input type="text" id="responsavel" style="width:220px" placeholder="Nome e cargo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="num">2</span> Mensalidade e alunos</div>
+    <div class="fields-row">
+      <div class="field"><label>Valor da matrícula (R$)</label><div class="money-in"><span>R$</span><input type="number" id="matricula" style="width:140px;padding-left:27px" min="0" step="10" placeholder="0,00"></div></div>
+      <div class="field"><label>Mensalidade atual (R$)</label><div class="money-in"><span>R$</span><input type="number" id="mensalidade" style="width:140px;padding-left:27px" min="0" step="10" placeholder="0,00"></div></div>
+      <div class="field"><label>Nº de alunos matriculados</label><input type="number" id="alunos" style="width:100px" min="0" step="1" placeholder="0"></div>
+      <div class="field"><label>Nº de turmas</label><input type="number" id="turmas" style="width:100px" min="0" step="1" placeholder="0"></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding-bottom:18px">
+    <div class="card-title"><span class="num">3</span> Fornecedores e componentes de custo</div>
+    <div class="example-banner">
+      <div class="icon">💡</div>
+      <p><b>Como preencher:</b> liste cada fornecedor ou categoria de custo em uma linha. Informe o <b>valor mensal pago</b>, o <b>regime tributário do fornecedor</b> (Simples Nacional, Lucro Presumido ou Lucro Real) e a <b>carga tributária atual embutida</b> no preço. As linhas em itálico são exemplos — clique em <b>"Limpar e começar do zero"</b> para removê-las.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:180px">Fornecedor / Componente</th>
+            <th style="min-width:130px">Serviço / Descrição</th>
+            <th class="num" style="min-width:115px">Valor mensal (R$)</th>
+            <th style="min-width:150px">Regime do fornecedor</th>
+            <th style="min-width:145px">Categoria IBS/CBS</th>
+            <th class="num" style="min-width:115px">Carga atual (%)</th>
+            <th style="min-width:150px">Observações</th>
+            <th style="width:34px"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="btn-add" id="addBtn">+ Adicionar linha</button>
+      <button class="btn-clear" id="clearBtn">Limpar e começar do zero</button>
+    </div>
+  </div>
+
+  <div class="export-block">
+    <div class="exp-desc">
+      <strong>Exportar relatório em PDF</strong><br>
+      Gera um documento completo com todos os dados preenchidos, pronto para encaminhar ao escritório Caliendo Advocacia.
+    </div>
+    <button class="btn-pdf" onclick="exportPDF()">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Gerar PDF
+    </button>
+  </div>
+
+  <footer>Caliendo Advocacia · Dr. Paulo Caliendo · Reforma Tributária EC 132/2023 · LC 214/2025</footer>
+</div>
+
+<script>
+  const REGIMES_FORN = ['Simples Nacional','Lucro Presumido','Lucro Real','Não sei'];
+  const CATEGORIAS = ['Padrão (26,5%)','Serviços educ. terceiros (10,6%)','Locação de imóveis (7,95%)','Folha de pessoal (0%)','Livros / imune (0%)','Sem incidência (0%)'];
+
+  const EXEMPLOS = [
+    {nome:'Empresa de Limpeza XXX Ltda.',   servico:'Limpeza e conservação',    valor:12000, regime:'Lucro Presumido', categoria:'Padrão (26,5%)',              carga:'8.65',  obs:'Contrato mensal'},
+    {nome:'TechEdu XXX Plataformas Ltda.',  servico:'Plataforma de ensino',     valor:5000,  regime:'Lucro Real',      categoria:'Padrão (26,5%)',              carga:'8.65',  obs:''},
+    {nome:'Imóvel XXX (locação)',           servico:'Aluguel do imóvel',        valor:30000, regime:'Não sei',         categoria:'Locação de imóveis (7,95%)', carga:'3.65',  obs:'Contrato 12/2024'},
+    {nome:'XXX Energia S.A.',              servico:'Energia elétrica',         valor:6000,  regime:'Lucro Real',      categoria:'Padrão (26,5%)',              carga:'26.25', obs:'Média últimos 3 meses'},
+    {nome:'Livraria XXX Ltda.',            servico:'Livros e apostilas',       valor:5000,  regime:'Simples Nacional',categoria:'Livros / imune (0%)',         carga:'0',     obs:''},
+    {nome:'Papelaria XXX Ltda.',           servico:'Materiais de escritório',  valor:1000,  regime:'Simples Nacional',categoria:'Padrão (26,5%)',              carga:'18.65', obs:''},
+    {nome:'RH Próprio (folha de pessoal)', servico:'Salários e encargos',      valor:40000, regime:'Não sei',         categoria:'Folha de pessoal (0%)',       carga:'0',     obs:'Não é fornecedor'},
+  ];
+
+  let rows = EXEMPLOS.map(e=>({...e, isExample:true}));
+  const $ = id => document.getElementById(id);
+
+  const regOpts = sel => REGIMES_FORN.map(r=>`<option${r===sel?' selected':''}>${r}</option>`).join('');
+  const catOpts = sel => CATEGORIAS.map(c=>`<option${c===sel?' selected':''}>${c}</option>`).join('');
+  const esc = s => (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+  function buildRows(){
+    const tb=$('rows'); tb.innerHTML='';
+    rows.forEach((r)=>{
+      const tr=document.createElement('tr');
+      tr.className=r.isExample?'example-row':'data-row';
+      tr.innerHTML=`
+        <td><input class="td-input f-nome" value="${esc(r.nome)}" placeholder="Nome do fornecedor"></td>
+        <td><input class="td-input f-servico" value="${esc(r.servico)}" placeholder="Tipo de serviço"></td>
+        <td class="num"><input class="td-num f-valor" type="number" value="${r.valor||''}" min="0" step="100" placeholder="0"></td>
+        <td><select class="td-select f-regime">${regOpts(r.regime)}</select></td>
+        <td><select class="td-select f-categoria">${catOpts(r.categoria)}</select></td>
+        <td class="num"><input class="td-num f-carga" type="number" value="${r.carga||''}" min="0" max="100" step="0.05" placeholder="0"></td>
+        <td><input class="td-input f-obs" value="${esc(r.obs)}" placeholder="(opcional)"></td>
+        <td><button class="del" title="Remover">×</button></td>`;
+      tb.appendChild(tr);
+      tr.querySelectorAll('input,select').forEach(el=>{
+        el.addEventListener(el.tagName==='SELECT'?'change':'input', ()=>{ tr.className='data-row'; });
+      });
+      tr.querySelector('.del').onclick=()=>{ tr.remove(); };
+    });
+  }
+
+  function getRowsFromDOM(){
+    return Array.from($('rows').querySelectorAll('tr')).map(tr=>({
+      nome:      tr.querySelector('.f-nome')?.value     ||'',
+      servico:   tr.querySelector('.f-servico')?.value  ||'',
+      valor:     tr.querySelector('.f-valor')?.value    ||'',
+      regime:    tr.querySelector('.f-regime')?.value   ||'',
+      categoria: tr.querySelector('.f-categoria')?.value||'',
+      carga:     tr.querySelector('.f-carga')?.value    ||'',
+      obs:       tr.querySelector('.f-obs')?.value      ||'',
+    }));
+  }
+
+  $('addBtn').onclick=()=>{
+    rows = getRowsFromDOM().map(r=>({...r,isExample:false}));
+    rows.push({nome:'',servico:'',valor:'',regime:'Lucro Presumido',categoria:'Padrão (26,5%)',carga:'',obs:'',isExample:false});
+    buildRows();
+    setTimeout(()=>{ const trs=$('rows').querySelectorAll('tr'); trs[trs.length-1]?.querySelector('.f-nome')?.focus(); },50);
+  };
+
+  $('clearBtn').onclick=()=>{
+    if(confirm('Remover todas as linhas (incluindo exemplos) e começar do zero?')){ rows=[]; buildRows(); }
+  };
+
+  /* ======================================================
+     EXPORTAR PDF — abre janela limpa, sem cabeçalho browser
+     ====================================================== */
+  function exportPDF(){
+    const empresa    = $('empresa').value.trim()   ||'(não informado)';
+    const cnpj       = $('cnpj').value.trim()      ||'(não informado)';
+    const resp       = $('responsavel').value.trim()||'(não informado)';
+    const matricula  = $('matricula').value;
+    const mensalidade= $('mensalidade').value;
+    const alunos     = $('alunos').value;
+    const turmas     = $('turmas').value;
+    const dataHoje   = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+    const domRows    = getRowsFromDOM();
+
+    const fmtR = v => v ? parseFloat(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : '—';
+    const fmtN = v => v ? parseInt(v).toLocaleString('pt-BR') : '—';
+    const fmtP = v => v !== '' && v !== null && v !== undefined ? parseFloat(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%' : '—';
+    const totalValor = domRows.reduce((s,r)=>s+(parseFloat(r.valor)||0),0);
+
+    // Linhas da tabela de fornecedores
+    const tRows = domRows.map((r,i)=>{
+      const bg = i%2===0 ? '#ffffff' : '#faf7f0';
+      return `<tr style="background:${bg}">
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;font-weight:600;color:#16202e;word-break:break-word">${r.nome||'—'}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;color:#3a4658">${r.servico||'—'}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;text-align:right;font-weight:600;color:#1d6f42;font-variant-numeric:tabular-nums">${fmtR(r.valor)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;color:#3a4658">${r.regime||'—'}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;color:#3a4658">${r.categoria||'—'}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;text-align:right;color:#3a4658">${fmtP(r.carga)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e8e0d0;font-size:7.5pt;color:#6b6453;word-break:break-word">${r.obs||'—'}</td>
+      </tr>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="UTF-8"><title></title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;margin:0;padding:0}
+  @page{size:A4 landscape;margin:10mm 11mm 11mm 11mm}
+  body{font-family:'Hanken Grotesk',sans-serif;color:#16202e;font-size:8pt;background:#fff;line-height:1.35}
+  .page{max-width:100%}
+
+  /* Cabeçalho */
+  .hd{background:#16202e;color:#f5f1e8;padding:10px 14px 9px;border-radius:7px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start}
+  .hd-left .eyebrow{font-size:6.5pt;letter-spacing:.2em;text-transform:uppercase;color:#c9b48a;font-weight:700;margin-bottom:5px}
+  .hd-left .title{font-family:'Fraunces',serif;font-size:13pt;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+  .hd-left .title em{color:#a9762f}
+  .hd-right{text-align:right;font-size:7.5pt;color:#c9b48a;line-height:1.6}
+  .hd-right strong{color:#f5f1e8}
+
+  /* Seções de dados */
+  .section{margin-bottom:9px}
+  .sec-title{font-family:'Fraunces',serif;font-size:9.5pt;font-weight:600;letter-spacing:-.01em;color:#16202e;margin-bottom:5px;padding-bottom:3px;border-bottom:2px solid #a9762f}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #ddd4c2;border-radius:7px;overflow:hidden}
+  .info-row{display:contents}
+  .info-k{padding:4px 8px;font-size:7.5pt;font-weight:700;color:#3a4658;background:#faf7f0;border-bottom:1px solid #e8e0d0}
+  .info-v{padding:4px 8px;font-size:8pt;color:#16202e;background:#ffffff;border-bottom:1px solid #e8e0d0}
+  .info-row:last-child .info-k,
+  .info-row:last-child .info-v{border-bottom:none}
+
+  /* Info 4 colunas */
+  .info-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border:1px solid #ddd4c2;border-radius:7px;overflow:hidden}
+  .info-4-cell{padding:6px 10px;border-right:1px solid #e8e0d0}
+  .info-4-cell:last-child{border-right:none}
+  .info-4-cell .lbl{font-size:7pt;font-weight:700;color:#6b6453;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+  .info-4-cell .val{font-size:9.5pt;font-weight:700;color:#16202e;font-variant-numeric:tabular-nums}
+  .info-4-cell .val.money{color:#1d6f42}
+
+  /* Tabela fornecedores */
+  .tbl-wrap{border:1px solid #ddd4c2;border-radius:7px;overflow:hidden;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead tr{background:#16202e !important}
+  thead th{background:#16202e !important;color:#ffffff !important;padding:5px 6px;font-size:7pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left}
+  thead th.r{text-align:right}
+  tfoot td{background:#efe9dc !important;padding:5px 6px;font-size:8pt;font-weight:700;border-top:2px solid #16202e}
+  tfoot td.r{text-align:right;color:#1d6f42;font-variant-numeric:tabular-nums;padding:5px 6px}
+
+  /* Rodapé doc */
+  .doc-footer{margin-top:10px;padding-top:7px;border-top:1px solid #ddd4c2;display:flex;justify-content:space-between;font-size:7pt;color:#a09080}
+</style>
+</head>
+<body><div class="page">
+
+<!-- Cabeçalho -->
+<div class="hd">
+  <div class="hd-left">
+    <div class="eyebrow">Reforma Tributária · EC 132/2023 · LC 214/2025</div>
+    <div class="title">Levantamento de <em>fornecedores</em> e custos</div>
+  </div>
+  <div class="hd-right">
+    Gerado em ${dataHoje}<br>
+    <strong>Caliendo Advocacia · Dr. Paulo Caliendo</strong>
+  </div>
+</div>
+
+<!-- Dados da Instituição -->
+<div class="section">
+  <div class="sec-title">1 · Dados da Instituição</div>
+  <div class="info-grid">
+    <div class="info-row"><div class="info-k">Instituição de Ensino</div><div class="info-v">${empresa}</div></div>
+    <div class="info-row"><div class="info-k">CNPJ</div><div class="info-v">${cnpj}</div></div>
+    <div class="info-row"><div class="info-k">Responsável pelo Preenchimento</div><div class="info-v">${resp}</div></div>
+  </div>
+</div>
+
+<!-- Mensalidade e Alunos -->
+<div class="section">
+  <div class="sec-title">2 · Mensalidade e Alunos</div>
+  <div class="info-4">
+    <div class="info-4-cell">
+      <div class="lbl">Valor da Matrícula</div>
+      <div class="val money">${fmtR(matricula)}</div>
+    </div>
+    <div class="info-4-cell">
+      <div class="lbl">Mensalidade Atual</div>
+      <div class="val money">${fmtR(mensalidade)}</div>
+    </div>
+    <div class="info-4-cell">
+      <div class="lbl">Nº de Alunos Matriculados</div>
+      <div class="val">${fmtN(alunos)}</div>
+    </div>
+    <div class="info-4-cell">
+      <div class="lbl">Nº de Turmas</div>
+      <div class="val">${fmtN(turmas)}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Fornecedores -->
+<div class="section">
+  <div class="sec-title">3 · Fornecedores e Componentes de Custo <span style="font-family:'Hanken Grotesk',sans-serif;font-size:8pt;font-weight:400;color:#6b6453">(${domRows.length} ${domRows.length===1?'item':'itens'})</span></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Fornecedor / Componente</th>
+          <th style="width:14%">Serviço / Descrição</th>
+          <th class="r" style="width:10%">Valor Mensal</th>
+          <th style="width:12%">Regime do Fornecedor</th>
+          <th style="width:16%">Categoria IBS/CBS</th>
+          <th class="r" style="width:8%">Carga Atual</th>
+          <th style="width:18%">Observações</th>
+        </tr>
+      </thead>
+      <tbody>${tRows}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" style="padding:5px 6px;font-size:8pt;font-weight:700;border-top:2px solid #16202e">Total</td>
+          <td style="padding:5px 6px;font-size:8.5pt;font-weight:700;border-top:2px solid #16202e;text-align:right;color:#1d6f42;font-variant-numeric:tabular-nums">${fmtR(totalValor||null)}</td>
+          <td colspan="4" style="padding:5px 6px;border-top:2px solid #16202e"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Rodapé -->
+<div class="doc-footer">
+  <span>Alíquota de referência IBS/CBS: 26,5% · Imunidade: art. 150, VI, "c", CF/88 · art. 9º, III, LC 214/2025 · Vedação a créditos: art. 51, LC 214/2025</span>
+  <span>Caráter exemplificativo. Não constitui aconselhamento jurídico.</span>
+</div>
+
+</div>
+<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};};<\/script>
+</body></html>`;
+
+    const w = window.open('','_blank','width=900,height=1100');
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }
+
+  buildRows();
+</script>
+</body>
+</html>
